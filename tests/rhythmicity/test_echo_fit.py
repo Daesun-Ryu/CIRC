@@ -383,6 +383,23 @@ def test_exponential_constant_amplitude_with_noise():
     assert (out["echo_amplitude_class"] == "harmonic").mean() > 0.9
 
 
+@pytest.mark.parametrize("envelope", ["legacy", "exponential"])
+def test_nullable_profiles_match_nan_profiles(envelope):
+    df = _make_oscillation_df(0, n_genes=2)
+    df.iloc[0, :4] = np.nan
+    df.iloc[1, :] = np.nan
+    expected = EchoFitter(df).fit(envelope=envelope)
+    actual = EchoFitter(df.astype("Float64")).fit(envelope=envelope)
+    pd.testing.assert_frame_equal(actual, expected)
+
+
+def test_empty_expression_input():
+    df = _make_oscillation_df(0)
+    for empty in (df.iloc[:0], df.iloc[:, :0]):
+        with pytest.raises(ValueError, match="at least one gene and one timepoint"):
+            EchoFitter(empty)
+
+
 def test_exponential_boundaries_and_missing_values():
     from circ.rhythmicity.echo_fit import _classify_gamma
 

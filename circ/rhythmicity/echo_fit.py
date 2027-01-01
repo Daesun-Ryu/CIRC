@@ -250,6 +250,8 @@ class EchoFitter:
         from circ.io import read_expression
 
         self.data = read_expression(source)
+        if self.data.empty:
+            raise ValueError("ECHO requires at least one gene and one timepoint")
         self.reps = reps
         self._t_arr, self._t_span, self._y_means = self._build_mean_profiles()
 
@@ -312,7 +314,7 @@ class EchoFitter:
             (
                 gene_id,
                 t_arr,
-                self._y_means.loc[gene_id].values,
+                self._y_means.loc[gene_id].to_numpy(dtype=float, na_value=np.nan),
                 t_span,
                 getattr(self, "_t_min", 0.0),
                 exponential,
